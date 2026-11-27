@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.16 Beta",
-  "build": 16,
+  "version": "0.17 Beta",
+  "build": 17,
   "channel": "beta",
-  "revision": "eb49219cad8e0ea70eec363188d9426d6c9c9c24",
-  "manifest_sha256": "af5f35a291ee8dc4747be2474b76179fc4a6011b3d2fb1afa23e42b79479d239"
+  "revision": "a1ef627228b43dde4c33326de87b0f13bc4b7cbf",
+  "manifest_sha256": "34fcf5a9c9a668ccd29173265eb3dff854766028ff68144b250beba5dcd3b07d"
 }
