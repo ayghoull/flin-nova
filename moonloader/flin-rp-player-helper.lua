@@ -1,8 +1,8 @@
 script_name('FLIN NOVA')
-script_version('0.16 Beta')
+script_version('0.17 Beta')
 script_author('Air Brake')
-local APP_VERSION='0.16 Beta'
-local APP_BUILD=16
+local APP_VERSION='0.17 Beta'
+local APP_BUILD=17
 script_description('FLIN NOVA — личный помощник игрока Flin RP')
 
 require 'lib.moonloader'
@@ -4652,12 +4652,17 @@ end
 suite.settingsChoice=-1
 function suite.settingsUi()
  if (suite.settingsChoice or -1)<0 then
-  ui.m3.cardGrid('personal',{{'Профили','Сохранённые наборы биндов, РП и оформления',fa.ICON_FA_LAYER_GROUP,0},{'Чат','Подсветка важных сообщений и уведомления',fa.ICON_FA_COMMENT,1},{'Плавающая статистика','Показатели, блоки и расположение на экране',fa.ICON_FA_CHART_BAR,2},{'Часы CTime','Шрифт, время, цвет и положение',fa.ICON_FA_CLOCK,3},{'Оформление и управление','Тема, анимации, открытие и боковое меню',fa.ICON_FA_PALETTE,4},{'Игра','Включение AntiAFK и подсказка перезапуска',fa.ICON_FA_GAMEPAD,5},{'Обновления','Проверка версии и автоматическая установка',fa.ICON_FA_CLOUD_DOWNLOAD_ALT,6}},function(id)suite.settingsChoice=id end)
+  ui.m3.cardGrid('personal',{{'Профили','Сохранённые наборы биндов, РП и оформления',fa.ICON_FA_LAYER_GROUP,0},{'Чат','Подсветка важных сообщений и уведомления',fa.ICON_FA_COMMENT,1},{'Плавающая статистика','Показатели, блоки и расположение на экране',fa.ICON_FA_CHART_BAR,2},{'Часы CTime','Шрифт, время, цвет и положение',fa.ICON_FA_CLOCK,3},{'Оформление и управление','Тема, анимации, открытие и боковое меню',fa.ICON_FA_PALETTE,4},{'Игра','Включение AntiAFK и подсказка перезапуска',fa.ICON_FA_GAMEPAD,5},{'Обновления','Автообновление, проверка версии и установка',fa.ICON_FA_CLOUD_DOWNLOAD_ALT,6}},function(id)suite.settingsChoice=id end)
   return
  end
  if ui.m3.backButton('К персонализации')then return end
- if suite.settingsChoice==0 then suite.profilesUi() elseif suite.settingsChoice==1 then suite.chatUi() elseif suite.settingsChoice==2 then suite.hudUi() elseif suite.settingsChoice==3 then suite.m3Clock() elseif suite.settingsChoice==4 then ui.appearance() else suite.gameSettingsUi() end
+ -- Явное соответствие карточки и страницы; неизвестный индекс возвращает
+ -- к карточкам и никогда не открывает AntiAFK как запасной раздел.
+ local pages={[0]=suite.profilesUi,[1]=suite.chatUi,[2]=suite.hudUi,[3]=suite.m3Clock,[4]=ui.appearance,[5]=suite.gameSettingsUi,[6]=suite.updater.ui}
+ local page=pages[suite.settingsChoice]
+ if page then page()else suite.settingsChoice=-1 end
 end
+
 function ui.openWheelSettings() activeTab[0]=8;suite.wheelChoice=0;ui.m3.iconPicker=nil;open[0]=true end
 function ui.players()ui.wheelSettings()end -- Совместимость старых внутренних ссылок на раздел.
 function ui.m3.handleEscape()
@@ -4974,6 +4979,7 @@ do
   return {build=index.build,version=index.version,files=files,notes=notes,revision=index.revision}
  end
  function u.download(url,path,limit,job)
+  if job and job==u.cancelledJob then return false,'Загрузка отменена'end
   if url:sub(1,#u.base)~=u.base then return false,'Недопустимый источник'end
   u.parent(path);local done=false;local failed=false;local epoch=u.epoch
   local ok=pcall(downloadUrlToFile,url,path,function(_,status,received,total)
@@ -4983,7 +4989,7 @@ do
   end)
   if not ok then return false,'Не удалось начать загрузку'end
   local deadline=os.clock()+45
-  while not done and os.clock()<deadline and not suite.async.stopping do wait(50)end
+  while not done and os.clock()<deadline and not suite.async.stopping and epoch==u.epoch do wait(50)end
   if suite.async.stopping or epoch~=u.epoch then return false,'Загрузка отменена'end
   if not done or failed then return false,'Не удалось загрузить обновление. Повтори позже.'end
   wait(50);local size=u.size(path);if not size or size<1 or size>limit then return false,'Ответ сервера пустой или слишком большой'end
@@ -5020,6 +5026,7 @@ do
  function u.stage(release,id,job)
   local root=u.root..'\\staging\\'..id;local entries={}
   for i,entry in ipairs(release.files)do
+   if job==u.cancelledJob then return nil,'Загрузка отменена'end
    u.status='Проверка файлов: '..i..' / '..#release.files
    local current=u.shaFile(u.target(entry.path),entry.bytes)
    if current~=entry.sha256 then
@@ -5058,11 +5065,26 @@ do
   if not os.remove(u.journal)then return false,'Не удалось завершить журнал обновления'end
   return true
  end
+function u.setAutomatic(enabled)
+ cfg.updates.enabled=enabled==true
+ if cfg.updates.enabled then
+  u.startAt=os.time()+1;u.checkedThisRun=false
+  if not u.busy and not u.ready and not u.blocked then u.status='Автообновление включено. Проверка начнётся в фоне.'end
+ else
+  -- Отменяем незавершённый автоматический сбор/загрузку. Явная ручная
+  -- установка продолжает работать и при выключенном автообновлении.
+  if u.busy and not u.manualInstall and not u.applying then u.cancelledJob=u.serial;u.epoch=(u.epoch or 0)+1 end
+  if u.ready and not u.ready.manual then u.ready=nil end
+  if not u.blocked then u.status='Автообновление выключено. Доступны ручная проверка и установка.'end
+ end
+ saveConfig()
+end
+
  function u.check(manual,install)
-  if u.busy or u.ready or u.blocked then return end
+  if u.busy or u.ready or u.blocked or(not manual and not cfg.updates.enabled)then return end
   if not u.crypto then u.status='Системная проверка SHA-256 недоступна. Обновление не выполняется.';return end
   u.busy=true;u.serial=u.serial+1;u.epoch=(u.epoch or 0)+1;local job=u.serial;local id=os.time()..'_'..math.floor(os.clock()*1000)..'_'..job
-  u.status='Проверка обновлений на GitHub…';u.manual=manual;u.checkedThisRun=true;cfg.updates.last_check=os.time();saveConfig()
+  u.status='Проверка обновлений на GitHub…';u.manual=manual;u.manualInstall=install==true;u.checkedThisRun=true;cfg.updates.last_check=os.time();saveConfig()
   suite.spawn(function()
    local root=u.root..'\\staging\\'..id;local ok,why=u.download(u.base..'main/update.json?nova='..os.time(),root..'\\index.json',16384,job)
    if not ok then u.busy=false;u.status=why;return end
@@ -5073,8 +5095,9 @@ do
    if not ok or u.shaFile(path,131072)~=index.manifest_sha256 then u.busy=false;u.status=why or'Контрольная сумма манифеста не совпадает';return end
    local release;release,errorText=u.manifest(u.json(path,131072),index);if not release then u.busy=false;u.status=errorText;return end
    u.notes=release.notes;u.available=release
-   if not install and not cfg.updates.install then u.busy=false;u.status='Доступна '..release.version..'. Можно установить вручную.';return end
+   if not install and not(cfg.updates.enabled and cfg.updates.install)then u.busy=false;u.status='Доступна '..release.version..'. Можно установить вручную.';return end
    local ready;ready,errorText=u.stage(release,id,job);u.busy=false
+   if job==u.cancelledJob then u.status='Автообновление выключено. Загрузка отменена.';return end
    if not ready then u.status=errorText;return end
    ready.manual=install==true;u.ready=ready;u.status='Готова '..release.version..'. Установка после закрытия меню и завершения действий.'
   end,'update')
@@ -5088,10 +5111,10 @@ do
  end
  function u.tick()
   if u.blocked or u.applying then return end
-  if u.ready and(u.ready.manual or cfg.updates.install)and u.safe()then
+  if u.ready and(u.ready.manual or(cfg.updates.enabled and cfg.updates.install))and u.safe()then
    u.applying=true;u.busy=true;local ready=u.ready;u.ready=nil
    suite.spawn(function()
-    if not u.safe()then u.ready=ready;u.applying=false;u.busy=false;return end
+    if not u.safe()or(not ready.manual and not(cfg.updates.enabled and cfg.updates.install))then if ready.manual or cfg.updates.enabled then u.ready=ready end;u.applying=false;u.busy=false;return end
     saveConfig();if not suite.save()then u.status='Настройки не сохранены. Установка отложена.';u.ready=ready;u.applying=false;u.busy=false;return end
     local ok,why=u.install(ready);u.applying=false;u.busy=false
     if ok then u.status='Установлена '..ready.release.version;thisScript():reload()
@@ -5103,16 +5126,19 @@ do
  end
  function u.ui()
   ui.heading('Обновления FLIN NOVA');ui.small('Установлена '..APP_VERSION..' · GitHub: '..u.repo)
-  local enabled=new.bool(cfg.updates.enabled~=false);if imgui.Checkbox('Проверять обновления автоматически',enabled)then cfg.updates.enabled=enabled[0];saveConfig()end
-  local install=new.bool(cfg.updates.install~=false);if imgui.Checkbox('Автоматически скачивать и устанавливать',install)then cfg.updates.install=install[0];saveConfig()end
-  ui.small('Проверка через 15 секунд после запуска, затем раз в час. Замена только после закрытия меню и завершения действий.')
+  local enabled=new.bool(cfg.updates.enabled~=false);if imgui.Checkbox('Включить автообновление',enabled)then u.setAutomatic(enabled[0])end
+  ui.small(cfg.updates.enabled and'Автообновление включено.'or'Автообновление выключено: фоновой проверки, загрузки и установки нет.')
+  if cfg.updates.enabled then
+   local install=new.bool(cfg.updates.install~=false);if imgui.Checkbox('Устанавливать найденные версии автоматически',install)then cfg.updates.install=install[0];saveConfig()end
+   ui.small('Проверка после запуска и раз в час. Установка после закрытия меню и завершения действий.')
+  else ui.small('Кнопки ручной проверки и установки доступны ниже. Настройка сохраняется после перезапуска.')end
   ui.card('nova_update_status',0,120);ui.wrapped(u.status,ui.text);if u.latest then ui.small('Последняя версия: '..u.latest.version)end;ui.endcard()
   if not u.busy and not u.ready and not u.blocked then
    if ui.m3.button(fa.ICON_FA_SYNC_ALT..'  Проверить сейчас')then u.check(true,false)end
    if u.available and u.available.build>APP_BUILD then if ui.primary(fa.ICON_FA_DOWNLOAD..'  Скачать и установить',0,34)then u.check(true,true)end end
   end
   if u.ready then
-   if not cfg.updates.install and not u.ready.manual then
+   if not(cfg.updates.enabled and cfg.updates.install)and not u.ready.manual then
     ui.small('Файлы проверены. Автоустановка выключена.');if ui.primary('Установить после закрытия меню',0,34)then u.ready.manual=true end
    else ui.small('Файлы проверены. Закрой меню для установки; личные настройки сохранятся.')end
   end
