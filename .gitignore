@@ -1,0 +1,8 @@
+/moonloader/config/
+/moonloader/*.ini
+/moonloader/*.log
+/moonloader/*.bak
+/dist/
+node_modules/
+*.part
+*.nova-install-tmp

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "version": "0.16 Beta",
+  "build": 16,
+  "notes": "- Автообновление Lua и ресурсов из официального репозитория ayghoull/flin-nova.\n- Фоновая проверка через 15 секунд после запуска и раз в час.\n- Раздел «Персонализация → Обновления»: ручная проверка и настройка автоустановки.\n- Проверка SHA-256, размеров, версии и синтаксиса Lua перед заменой.\n- Резервная копия, откат при ошибке и восстановление прерванного обновления.\n- Установка после закрытия меню и завершения действий; личные настройки сохраняются.\n- Публикация последующих версий через GitHub Actions.",
+  "files": [
+    {
+      "path": "flin-rp-player-helper.lua",
+      "bytes": 380645,
+      "sha256": "8c06c4b7e2d1b6e59706780255f0470f57adabbef656f05752644e91379620d8"
+    },
+    {
+      "path": "resource/flin_nova/FontAwesome-LICENSE.txt",
+      "bytes": 1548,
+      "sha256": "e779748dfe75e84f974df3c7bc07f842011a100159158b0f1f49b2f2a5a515cb"
+    },
+    {
+      "path": "resource/flin_nova/SF-Pro-Expanded-Black.ttf",
+      "bytes": 4097392,
+      "sha256": "3cbc95c128f3fba461b5630e3b8386bb76d75457f63b131eca9461bfa015cc13"
+    },
+    {
+      "path": "resource/flin_nova/fa-brands-400.ttf",
+      "bytes": 133988,
+      "sha256": "e4e76807a21a2ac963e707ddffb3623283618c04345724b26bdc23d0dafdfde6"
+    },
+    {
+      "path": "resource/flin_nova/logo.png",
+      "bytes": 139608,
+      "sha256": "3cb191196ad8f63150000508cc6332c3b845e134d1736c251cba88ce26c40cd4"
+    },
+    {
+      "path": "resource/flin_nova/logo.svg",
+      "bytes": 1798,
+      "sha256": "deff1fbd7daa5835bb70bd1fac311694d9c2158071ebb8c80234b6961260b859"
+    },
+    {
+      "path": "resource/flin_nova/native/anti_afk.bin",
+      "bytes": 58880,
+      "sha256": "9dd1dd98e217c95e44e70665c5151bd76427b7210e5244b2cfb17fd8fc4ce455"
+    },
+    {
+      "path": "resource/flin_nova/native/anti_afk_defaults.json",
+      "bytes": 44,
+      "sha256": "617c2f0096873b3b56761af277f43ca84d267b1f8acce3db8671583a0c88ae30"
+    },
+    {
+      "path": "resource/flin_nova/rules_seed.json",
+      "bytes": 603391,
+      "sha256": "a80a9b02aafa44fd18e820b23c3ce7e83aff2bd1f6c6ccfbf9a4012e18c4bec0"
+    }
+  ]
+}
