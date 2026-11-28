@@ -1,8 +1,8 @@
-*.lua text eol=lf
-*.cjs text eol=lf
-*.md text eol=lf
-*.json text eol=lf
-*.yml text eol=lf
+*.luac binary
 *.ttf binary
 *.png binary
 *.bin binary
+*.md text eol=lf
+*.json text eol=lf
+*.cjs text eol=lf
+*.yml text eol=lf

@@ -2,20 +2,13 @@ name: Publish NOVA update
 on:
   push:
     branches: [main]
-    paths:
-      - 'moonloader/**'
-      - 'CHANGELOG.md'
-      - 'tools/prepare-release.cjs'
-      - '.github/workflows/publish.yml'
+    paths: ['moonloader/**', 'release/version.json', 'CHANGELOG.md', 'tools/prepare-release.cjs', '.github/workflows/publish.yml']
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
   group: nova-publish-main
   cancel-in-progress: false
-
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -25,12 +18,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Check Lua 5.1 syntax
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lua5.1
-          luac5.1 -p moonloader/flin-rp-player-helper.lua
-      - name: Prepare version and checksums
+      - name: Validate compiled version and checksums
         id: package
         run: node tools/prepare-release.cjs
       - name: Publish manifest and update index
@@ -45,7 +33,7 @@ jobs:
           git add update.json
           git commit -m 'Publish NOVA update index [skip ci]'
           git push origin HEAD:main
-      - name: Create download archive and release
+      - name: Create stable download release
         if: steps.package.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,8 +41,8 @@ jobs:
           RELEASE_VERSION: ${{ steps.package.outputs.version }}
         run: |
           mkdir -p dist
-          node -e "const m=require('./release/manifest.json');console.log([...m.files.map(f=>'moonloader/'+f.path),'README.md','CHANGELOG.md','release/manifest.json'].join('\n'))" | zip -q "dist/flin-nova-${RELEASE_TAG}.zip" -@
+          node -e "const m=require('./release/manifest.json');console.log([...m.files.map(f=>'moonloader/'+f.path),'README.md','CHANGELOG.md','release/manifest.json','release/version.json'].join('\n'))" | zip -q "dist/flin-nova-${RELEASE_TAG}.zip" -@
           revision=$(node -p "require('./update.json').revision")
           gh release create "$RELEASE_TAG" "dist/flin-nova-${RELEASE_TAG}.zip" \
-            --target "$revision" --title "FLIN NOVA $RELEASE_VERSION" --prerelease \
+            --target "$revision" --title "FLIN NOVA $RELEASE_VERSION" --latest \
             --notes-file CHANGELOG.md
