@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "1.6",
-  "build": 160,
+  "version": "1.7",
+  "build": 170,
   "channel": "stable",
-  "script_bytes": 394629,
-  "script_sha256": "e8b6ba0d083891931a8f5507669aae54142512e86f7a1518cd14417808132639",
+  "script_bytes": 399365,
+  "script_sha256": "9c9460897aa1672adc45f9b5a15be0624cb9d07ea93e75e5320bb8fd60ecb314",
   "runtime": "LuaJIT 2.1, 32-bit, stripped"
 }
