@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "2.0",
-  "build": 200,
+  "version": "2.1",
+  "build": 210,
   "channel": "stable",
-  "revision": "729091660f178ccb1a2cab3307e97c8150cc4878",
-  "manifest_sha256": "a212b4dc8c03ba01f32d8ee3400284f66df71b479d1f8de0139973251e1a3c38"
+  "revision": "4aa6d90d71739fd7c828560760d3409f89d81426",
+  "manifest_sha256": "d82575c7589000103ef6838b37691799903429fa269f1391a1559fad0f40f715"
 }
