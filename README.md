@@ -1,4 +1,4 @@
-# FLIN NOVA 2.0
+# FLIN NOVA 2.1
 
 Личный хелпер для Flin RP. Разработчик — **Air Brake**. MoonLoader 0.26+ / LuaJIT 2.1 x86 / mimgui.
 
@@ -37,7 +37,7 @@
 
 ## Библиотеки
 
-MoonLoader 0.26+, mimgui, SAMP.Lua/samp.events, encoding/iconv, inicfg, vkeys, SAMPFUNCS, fAwesome5 и fa-solid-900.ttf. Новых зависимостей в 2.0 нет. Ресурсы NOVA входят в архив.
+MoonLoader 0.26+, mimgui, SAMP.Lua/samp.events, encoding/iconv, inicfg, vkeys, SAMPFUNCS, fAwesome5 и fa-solid-900.ttf. Новых зависимостей в 2.1 нет. Ресурсы NOVA входят в архив.
 
 ## Выпуск следующих версий
 
