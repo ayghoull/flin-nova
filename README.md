@@ -1,6 +1,6 @@
-# FLIN NOVA 2.1
+# FLIN NOVA 2.2
 
-Личный хелпер для Flin RP. Разработчик — **Air Brake**. MoonLoader 0.26+ / LuaJIT 2.1 x86 / mimgui.
+Личный хелпер для Flin RP. Разработчик — **Air Brake**. MoonLoader 0.26+ / LuaJIT 2.2 x86 / mimgui.
 
 [Последний выпуск](https://github.com/ayghoull/flin-nova/releases/latest) · [Telegram](https://t.me/flin_nova) · [YouTube](https://www.youtube.com/@air_brake)
 
@@ -37,8 +37,8 @@
 
 ## Библиотеки
 
-MoonLoader 0.26+, mimgui, SAMP.Lua/samp.events, encoding/iconv, inicfg, vkeys, SAMPFUNCS, fAwesome5 и fa-solid-900.ttf. Новых зависимостей в 2.1 нет. Ресурсы NOVA входят в архив.
+MoonLoader 0.26+, mimgui, SAMP.Lua/samp.events, encoding/iconv, inicfg, vkeys, SAMPFUNCS, fAwesome5 и fa-solid-900.ttf. Новых зависимостей в 2.2 нет. Ресурсы NOVA входят в архив.
 
 ## Выпуск следующих версий
 
-Исходник и компиляцию храните локально. Увеличивайте версию и APP_BUILD, собирайте stripped LuaJIT 2.1 x86 и обновляйте release/version.json, SHA-256, размер и CHANGELOG. Публикуйте luac, метаданные и изменённые ресурсы в main; GitHub Actions сформирует индекс с контрольными суммами и Release. Личные конфиги и пароли в обновления не входят.
+Исходник и компиляцию храните локально. Увеличивайте версию и APP_BUILD, собирайте stripped LuaJIT 2.2 x86 и обновляйте release/version.json, SHA-256, размер и CHANGELOG. Публикуйте luac, метаданные и изменённые ресурсы в main; GitHub Actions сформирует индекс с контрольными суммами и Release. Личные конфиги и пароли в обновления не входят.
